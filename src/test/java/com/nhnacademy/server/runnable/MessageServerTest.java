@@ -21,7 +21,11 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.net.ServerSocket;
 import java.net.Socket;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * MessageServer 클래스의 테스트 클래스입니다.
@@ -40,7 +44,7 @@ class MessageServerTest {
      * MessageServer 인스턴스를 생성하고, 이를 실행하는 스레드를 시작합니다.
      */
     @BeforeAll
-    static void beforeAllSetup() {
+    static void beforeAllSetup() throws IOException {
         // 전역 환경설정
         messageServer = new MessageServer(8888);
         thread = new Thread(messageServer);
@@ -55,7 +59,9 @@ class MessageServerTest {
     @DisplayName("constructor : port <= 0")
     void constructorTest1() {
         // TODO#1-11 portt < 0 검증하는 코드를 작성하세요
-
+        assertThrows(IllegalArgumentException.class, ()->{
+            new MessageServer(-1);
+        });
     }
 
     /**
@@ -68,6 +74,9 @@ class MessageServerTest {
         // TODO#1-12 이미 서버는 8888 port를 사용하고 있을 때 8888포트로 서버를 시작한다면 RuntimeException
         // 발생하는지 검증 합니다.
 
+            assertThrows(RuntimeException.class, () -> {
+                new MessageServer(8888);
+            });
     }
 
     /**
@@ -84,7 +93,8 @@ class MessageServerTest {
          * - host : localhost
          * - port : 8888
          */
-        Socket client = null;
+
+        Socket client = new Socket("localhost", 8888);
 
         /*
          * TODO#1-14 간단한 test client 구현
@@ -92,8 +102,8 @@ class MessageServerTest {
          * - server가 전송하는 데이터를 받기 위해서 BufferedReader 객체를 초기화 합니다.
          */
 
-        try (PrintWriter clientOut = null;
-                BufferedReader clientIn = null;) {
+        try (PrintWriter clientOut = new PrintWriter(client.getOutputStream(), true);
+                BufferedReader clientIn = new BufferedReader(new InputStreamReader(client.getInputStream()));) {
             Assertions.assertAll(
                     () -> {
                         String message = "hello";
@@ -106,12 +116,18 @@ class MessageServerTest {
                         // TODO#1-15 client가 server로 'java' message를 전송할 때 server가 client가 전송한 message를
                         // 응답하는지 검증하는 코드를 작성하세요
                         String message = "java";
-
+                        clientOut.println(message);
+                        String actual = clientIn.readLine();
+                        log.debug("actual:{}", actual);
+                        Assertions.assertEquals(message, actual);
                     },
                     () -> {
                         // TODO#1-16 '엔에이치엔아카데미' 검증하는 코드를 작성 하세요
                         String message = "엔에이치엔아카데미";
-
+                        clientOut.println(message);
+                        String actual = clientIn.readLine();
+                        log.debug("actual:{}", actual);
+                        Assertions.assertEquals(message, actual);
                     });
         }
     }
@@ -122,6 +138,7 @@ class MessageServerTest {
     @AfterAll
     static void tearDown() {
         // TODO#1-17 모든 테스트가 종료되면 server를 구동하고있는 thread에 interrupt()를 발생시켜 종료 합니다.
+        thread.interrupt();
 
     }
 

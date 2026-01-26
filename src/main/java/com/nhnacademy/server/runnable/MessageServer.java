@@ -15,6 +15,7 @@ package com.nhnacademy.server.runnable;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
+import java.net.BindException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -26,12 +27,12 @@ public class MessageServer implements Runnable {
     private final int port;
     private final ServerSocket serverSocket;
 
-    public MessageServer() throws IOException {
+    public MessageServer() {
         // TODO#1-1 기본 생성자를 초기화 합니다. port 지정이 안된다면 DEFAULT_PORT(8888)를 사용 합니다.
         this(DEFAULT_PORT);
     }
 
-    public MessageServer(int port) throws IOException {
+    public MessageServer(int port)  {
         // TODO#1-2 port <0 이면 IllegalArgumentException이 발생 합니다.
         // [참고] 소켓 바인딩(bind) 과정에서 포트번호를 0으로 설정하면, 운영체제(OS)가 자동으로 비어 있는 포트 번호를 선택해 바인딩해줍니다.
             if (port < 0){
@@ -41,7 +42,11 @@ public class MessageServer implements Runnable {
         this.port = port;
 
         // TODO#1-4 port를 이용해서 serverSocket을 생성 합니다.
-        serverSocket =new ServerSocket(port);
+        try {
+            serverSocket = new ServerSocket(port);
+        }catch (IOException e){
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -60,7 +65,7 @@ public class MessageServer implements Runnable {
                      * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/
                      * PrintWriter.html
                      */
-                    PrintWriter clientOut = new PrintWriter(client.getOutputStream())) {
+                    PrintWriter clientOut = new PrintWriter(client.getOutputStream(), true)) {
                 /*
                  * TODO#1-8 cleint의 address(IP), PORT 를 로그로 출력 합니다.
                  * - client socket을 이용해서 inetAddress를 구합니다.

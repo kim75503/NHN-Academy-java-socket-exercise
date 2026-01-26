@@ -68,7 +68,7 @@ public class MessageClient implements Runnable {
          * 하세요(System.in를 사용 하세요)
          */
         try (
-                PrintWriter clientOut = new PrintWriter(clientSocket.getOutputStream());
+                PrintWriter clientOut = new PrintWriter(clientSocket.getOutputStream(), true);
                 BufferedReader clientIn = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                 BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in))) {
 
@@ -81,8 +81,14 @@ public class MessageClient implements Runnable {
              * clientOut을 이용해서 서버로 전송 합니다.
              */
             while ((userMessage = stdIn.readLine())!= null) {
+                clientOut.println(userMessage);
 
-                System.out.println(String.format("[clinet]recv-message:%s", clientIn.readLine()));
+                String recv = clientIn.readLine();
+
+                if(recv == null)
+                    break;
+
+                System.out.println(String.format("[clinet]recv-message:%s", recv));
                 System.out.print("send-message:");
             }
 
