@@ -12,6 +12,10 @@
 
 package com.nhnacademy.server.method.response;
 
+import com.nhnacademy.server.method.response.impl.EchoResponse;
+
+import java.util.Objects;
+
 public interface Response {
 
     String getMethod();
@@ -27,7 +31,8 @@ public interface Response {
          * true
          * - getMethod()를 이용해서 구현하세요.
          */
-        return false;
+
+        return Objects.equals(getMethod(), method);
     }
 
 }
