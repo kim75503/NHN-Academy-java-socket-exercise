@@ -21,27 +21,32 @@ public class RequestChannel {
 
     public RequestChannel() {
         //TODO#1-1 responseQueue를 LinkedList를 이용해서 초기화 합니다.
-        this.requestQueue = null;
+        this.requestQueue = new LinkedList<>();
     }
 
-    public synchronized void addJob(Executable executable){
+    public synchronized void addJob(Executable executable) throws InterruptedException {
         //TODO#1-2 where 조건이 requestQueue.size() >= QUEUE_MAX_SIZE 이면 대기 합니다.
-        while(true){
-            break;
+        while(requestQueue.size() >= QUEUE_MAX_SIZE){
+            wait();
         }
 
         //TODO#1-3 requestQueue에 executable을 추가히고 대기하고 있는 thread를 깨웁니다.
-
+        requestQueue.add(executable);
+        notifyAll();
     }
 
-    public synchronized Executable getJob(){
+    public synchronized Executable getJob() throws InterruptedException {
         //TODO#1-4 requestQueue.isEmpty() 이면 대기 합니다.
-        while(true){
-            break;
+        while(requestQueue.isEmpty()){
+            wait();
         }
 
         //TODO#1-5 requestQueue에서 작업을 반환하고 대기하고 있는 thread를 깨웁니다.
-        return null;
+        try{
+            return requestQueue.poll();
+        }finally {
+            notifyAll();
+        }
     }
 
 }
