@@ -30,7 +30,7 @@ public class PortResponse implements Response {
     }
 
     @Override
-    public String execute(String value) {
+    public String execute(String value) throws IOException {
         /* TODO#1 OS로부터 오픈되어 있는 Prot를 조회후 반환 합니다.
          - value(port) 에 값이 존재 하지 않는다면 열려있는 모든 port를 반환 합니다.
          - value(port) 값이 존재 한다면 해당 port에 해당되는 값을 반환 합니다.
@@ -60,6 +60,27 @@ public class PortResponse implements Response {
         */
 
         StringBuilder sb = new StringBuilder();
+        try{
+            Process process = Runtime.getRuntime().exec("lsof -n -i -P");
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line;
+            while((line = bufferedReader.readLine()) != null){
+                if(line.contains("(LISTEN)")){
+                    String[] tokens = line.trim().split("\\s+");
+                    String protocal = tokens[7];
+                    String port = tokens[8];
+                    String result = String.format("%s %s %s", protocal, port, System.lineSeparator());
+                    log.debug("result:{}", result);
+                    if(StringUtils.isEmpty(value)){
+                        sb.append(result);
+                    } else if (StringUtils.isNotEmpty(value) && port.contains(value)) {
+                        sb.append(result);
+                    }
+                }
+            }
+        }catch (IOException e){
+            throw new RuntimeException(e);
+        }
 
         return sb.toString();
     }

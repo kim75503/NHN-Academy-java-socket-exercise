@@ -12,10 +12,12 @@
 
 package com.nhnacademy.server.method.response;
 
+import java.io.IOException;
+
 public interface Response {
 
     String getMethod();
-    String execute(String value);
+    String execute(String value) throws IOException;
 
     default boolean validate(String method){
         return getMethod().equals(method);
